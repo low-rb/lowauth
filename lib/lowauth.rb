@@ -53,8 +53,10 @@ module LowAuth
       users.where(Sequel.|(*matches)).first
     end
 
-    # The logged in user of the request an event came from, or nil.
+    # The logged in user of the request an event came from, or nil. A component that asks isn't cached, as what it
+    # renders is for this visitor only, even one logged out.
     def current_user(event)
+      Antlers::ComponentCache.skip! if defined?(Antlers::ComponentCache)
       token = event.cookies[cookie_name]
       return unless token
 
