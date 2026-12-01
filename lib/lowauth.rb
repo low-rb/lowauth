@@ -4,6 +4,7 @@ require 'sequel'
 require 'uri'
 
 require_relative 'version'
+require_relative 'lowauth/auth_event'
 require_relative 'lowauth/passwords'
 require_relative 'lowauth/sessions'
 require_relative 'lowauth/password_links'
@@ -54,13 +55,15 @@ module LowAuth
     end
 
     # The logged in user of the request an event came from, or nil. A component that asks isn't cached, as what it
-    # renders is for this visitor only, even one logged out.
+    # renders is for this visitor only, even one logged out. Finding them triggers an AuthEvent with :identify.
     def current_user(event)
       Antlers::ComponentCache.skip! if defined?(Antlers::ComponentCache)
       token = event.cookies[cookie_name]
       return unless token
 
-      Sessions.user(token)
+      user = Sessions.user(token)
+      AuthEvent.trigger(user:, action: :identify, request: event.request) if user
+      user
     end
 
     def role?(user, role)

@@ -59,6 +59,24 @@ end
 
 The cookie holds a random token and the `sessions` table holds only its SHA-256, so a leaked table can't log anyone in. Sessions last 30 days, which `config.session_days` changes.
 
+## Events
+
+LowAuth triggers a `LowAuth::AuthEvent` with the user and the request. Its action is `:login` when `login` logs them in and `:logout` when `logout` logs them out. It's `:identify` each time `current_user` finds the user a session belongs to. Observe it with [Observers](https://github.com/raindeer-rb/observers) to keep track of users, like when they last logged in:
+
+```ruby
+class UserActivity
+  include Observers
+
+  observe LowAuth::AuthEvent
+
+  def self.login(event:)
+    DB[:users].where(id: event.user[:id]).update(last_login_at: Time.now)
+  end
+end
+```
+
+An observer only gets the actions it has methods for.
+
 ## Setting a password
 
 Members who forgot their password, or were invited, set one with a link the app emails them. Links need a `password_links` table:
