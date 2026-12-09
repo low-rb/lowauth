@@ -1,7 +1,7 @@
 PATH
   remote: .
   specs:
-    lowauth (0.3.2)
+    lowauth (0.4.0)
       argon2 (~> 2.3)
       lowevent (~> 0.8)
       lownode (~> 0.5, >= 0.5.8)
@@ -167,7 +167,7 @@ CHECKSUMS
   json (3.2.0) sha256=4a4e222a9ee6ffb296ab3171b6b39d85fec83afc4e7b57eee17edf68c74aec87
   language_server-protocol (3.17.0.6) sha256=5ef2c0c138f8267e1bc631d3328347d354f96724b0af22f2c79516120443b7f0
   lint_roller (1.1.0) sha256=2c0c845b632a7d172cb849cc90c1bce937a28c5c8ccccb50dfd46a485003cc87
-  lowauth (0.3.2)
+  lowauth (0.4.0)
   lowevent (0.8.13) sha256=417c121c57100ea981d03d3852b727324aadc85a6d685bacbe5da9fe84c1ff75
   lowkey (0.7.7) sha256=ea3daa323c11382214034a5e18a2a8148b6997fcdd1b4aa9435c53a5add1a34e
   lownode (0.5.20) sha256=e80f6b0d45f46087add5616a69156b257560db2081d0eb2f981399c023ad19ed
