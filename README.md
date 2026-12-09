@@ -137,12 +137,13 @@ config.legacy_password = ->(user, password) { DrupalPassword.matches?(password, 
 
 ## Guessing passwords
 
-`LowAuth::LoginLimit` stops a login after 10 failures in 15 minutes for a key, like the login name:
+`LowAuth::LoginLimit` stops logins from an address after 10 failures for one name or 50 for any names in 15 minutes. A name alone isn't limited, so nobody can lock another user out:
 
 ```ruby
-return TooManyAttemptsNode.render(event:) unless LowAuth::LoginLimit.allowed?(login)
+ip = Rain::VisitorAddress.from(event.request.headers)
+return TooManyAttemptsNode.render(event:) unless LowAuth::LoginLimit.allowed?(login, ip:)
 
-LowAuth::LoginLimit.failed(login) unless user
+LowAuth::LoginLimit.failed(login, ip:) unless user
 ```
 
 It's kept in memory, so it's per process.
