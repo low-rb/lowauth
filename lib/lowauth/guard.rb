@@ -8,7 +8,7 @@ module LowAuth
   # logged in user. The rule is also the node's "allowed?(user)", so a menu can ask whether to link to it.
   # Anyone else gets nothing, so the router moves on and responds with a 404, which doesn't say there's a page. With
   # config.login_path set, a logged out visitor reading a page is sent to log in instead, with it as ?origin=, to come back to.
-  # Actions that change things, like "receive" and "post", also need the form to come from this site.
+  # Raindeer's CrossOriginProtection turns away forms from other sites before any node sees them.
   module Guard
     READS = %i[render get query side_effect].freeze
 
@@ -18,11 +18,11 @@ module LowAuth
       singleton_class.prepend(Guard.module_for_actions)
     end
 
-    # Whether an event's user may call an action, by the node's rule, with a form from this site for one that changes things.
-    def self.allowed?(node, event, action)
-      return false unless event && node.allowed?(LowAuth.current_user(event))
+    # Whether an event's user may call an action by the node's rule.
+    def self.allowed?(node, event)
+      return false unless event
 
-      READS.include?(action) || LowAuth.same_origin?(event)
+      node.allowed?(LowAuth.current_user(event))
     end
 
     # What a node answers someone it doesn't allow: nothing, or a logged out visitor reading it is sent to log in.
@@ -46,7 +46,7 @@ module LowAuth
         (Low::Templates::Renderer::ACTIONS + Low::Templates::Renderer::CONTROLLER_ACTIONS).each do |action|
           define_method(action) do |**kwargs|
             return unless defined?(super)
-            return Guard.refusal(self, kwargs[:event], action) unless Guard.allowed?(self, kwargs[:event], action)
+            return Guard.refusal(self, kwargs[:event], action) unless Guard.allowed?(self, kwargs[:event])
 
             super(**kwargs)
           end

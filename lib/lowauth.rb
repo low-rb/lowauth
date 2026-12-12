@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 require 'sequel'
-require 'uri'
 
 require_relative 'version'
 require_relative 'lowauth/auth_event'
@@ -72,26 +71,6 @@ module LowAuth
 
       check = roles.fetch(role) { raise ConfigError, "There's no #{role} role in LowAuth.roles" }
       check.call(user)
-    end
-
-    # Whether a form was sent from this site, by its Origin header, which browsers send with a form and sites can't fake.
-    def same_origin?(event)
-      headers = event.request.headers
-      origin = Array(headers['origin']).first || Array(headers['referer']).first
-      return false unless origin
-
-      authority(URI(origin)) == Array(headers['host']).first
-    rescue URI::InvalidURIError
-      false
-    end
-
-    private
-
-    # A URI's host, and its port when it isn't the scheme's usual one, as a Host header has them.
-    def authority(uri)
-      return uri.host if uri.port == uri.default_port
-
-      "#{uri.host}:#{uri.port}"
     end
   end
 

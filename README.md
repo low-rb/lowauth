@@ -43,8 +43,6 @@ class LoginNode < LowNode
   observe '/login'
 
   def receive(event:)
-    return unless LowAuth.same_origin?(event)
-
     form = event.body
     user = LowAuth::Passwords.authenticate(form[:login], form[:password])
     return LoginFailedNode.render(event:) unless user
@@ -123,7 +121,7 @@ allows :admin # allows { |user| LowAuth.role?(user, :admin) }
 allows        # allows { |user| LowAuth.role?(user, nil) }, which is true for any user
 ```
 
-Anyone else gets nothing, so the router moves on and responds with a 404. Actions that change things, like `receive` and `post`, also need the form's Origin header to be this site.
+Anyone else gets nothing, so the router moves on and responds with a 404. LowAuth doesn't check where a form came from. Raindeer's `CrossOriginProtection` turns away a form from another site before any node sees it.
 
 With `config.login_path = '/login'`, a logged out visitor reading a guarded page, like `/admin`, is sent to `/login?origin=%2Fadmin` instead, so the login page can send them back to it. A logged in user without the role still gets a 404, as does a form.
 

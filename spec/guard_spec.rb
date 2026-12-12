@@ -23,18 +23,12 @@ RSpec.describe LowAuth::Guard do
     expect(node.get(event: event_for(nil))).to be_nil
   end
 
-  it 'takes a form from this site' do
-    event = event_for(admin_id, 'origin' => 'https://example.com')
-
-    expect(node.post(event:).response.body.read).to eq('posted')
+  it 'takes a form from a user with the role' do
+    expect(node.post(event: event_for(admin_id)).response.body.read).to eq('posted')
   end
 
-  it "doesn't take a form from another site" do
-    expect(node.post(event: event_for(admin_id, 'origin' => 'https://evil.example'))).to be_nil
-  end
-
-  it "doesn't take a form without an origin" do
-    expect(node.post(event: event_for(admin_id))).to be_nil
+  it "doesn't take a form from a user without the role" do
+    expect(node.post(event: event_for(member_id))).to be_nil
   end
 
   describe 'allows' do
